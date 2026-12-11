@@ -1,13 +1,26 @@
-import { useState } from 'react';
-import type { Units } from './types/weather';
+import { useRef, useState } from 'react';
+import { CurrentWeather } from './components/CurrentWeather/CurrentWeather';
 import { SearchForm } from './components/SearchForm/SearchForm';
+import { useWeather } from './hooks/useWeather';
+import type { SearchRequest } from './hooks/useWeather';
+import type { Units } from './types/weather';
 import './App.css';
 
 export function App() {
   const [units, setUnits] = useState<Units>('metric');
+  const [request, setRequest] = useState<SearchRequest | null>(null);
+  const attemptIdRef = useRef(0);
+
+  const { status, weather, error } = useWeather(request);
 
   function handleSearch(city: string, selectedUnits: Units) {
-    console.log('Search:', city, selectedUnits);
+    attemptIdRef.current += 1;
+
+    setRequest({
+      query: city,
+      units: selectedUnits,
+      attemptId: attemptIdRef.current,
+    });
   }
 
   return (
@@ -20,7 +33,16 @@ export function App() {
 
       <section className="weather-dashboard__results" aria-label="Weather results">
         <h2 className="weather-dashboard__subtitle">Weather results</h2>
-        {/* Current weather and saved locations will appear here. */}
+
+        {request === null && <p>Search for a city to see the current weather.</p>}
+
+        {request !== null && status === 'loading' && <output>Loading weather...</output>}
+
+        {request !== null && status === 'error' && <p role="alert">{error}</p>}
+
+        {request !== null && status === 'success' && weather && (
+          <CurrentWeather city={request.query} units={request.units} weather={weather} />
+        )}
       </section>
     </main>
   );
