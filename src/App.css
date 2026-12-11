@@ -1,0 +1,37 @@
+#root {
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f3f6fa;
+  color: #263445;
+}
+
+.weather-dashboard {
+  width: min(100% - 32px, 900px);
+  margin: 48px auto;
+}
+
+.weather-dashboard__title {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.weather-dashboard__search,
+.weather-dashboard__results {
+  padding: 24px;
+  margin-bottom: 24px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+}
+
+.weather-dashboard__subtitle {
+  margin-top: 0;
+}
