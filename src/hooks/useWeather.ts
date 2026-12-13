@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { CityNotFoundError, fetchWeatherByCity } from '../api/weatherApi';
-import type { Status, Units, WeatherSnapshot } from '../types/weather';
+import type { Dispatch, SetStateAction } from 'react';
+import { CityNotFoundError, fetchLocationByCity } from '../api/weatherApi';
+import type { LocationWeatherResult } from '../api/weatherApi';
+import type { Units } from '../types/weather';
 
 export interface SearchRequest {
   query: string;
@@ -8,41 +10,52 @@ export interface SearchRequest {
   attemptId: number;
 }
 
-interface UseWeatherResult {
-  status: Status;
-  weather: WeatherSnapshot | undefined;
-  error: string | undefined;
-}
-
-interface RequestResult {
-  request: SearchRequest;
-  status: Extract<Status, 'success' | 'error'>;
-  weather?: WeatherSnapshot;
-  error?: string;
-}
-
 type Outcome =
-  | { kind: 'success'; weather: WeatherSnapshot }
+  | { kind: 'success'; location: LocationWeatherResult }
   | { kind: 'not-found' }
   | { kind: 'failed' }
   | { kind: 'aborted' };
 
-function isAbortError(error: unknown): boolean {
-  return (
-    typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError'
-  );
-}
+type RequestResult =
+  | {
+      status: 'success';
+      request: SearchRequest;
+      location: LocationWeatherResult;
+    }
+  | {
+      status: 'error';
+      request: SearchRequest;
+      error: string;
+    };
 
-async function fetchOutcome(query: string, signal: AbortSignal): Promise<Outcome> {
+export type UseWeatherResult =
+  | {
+      status: 'idle' | 'loading';
+      location: undefined;
+      error: undefined;
+    }
+  | {
+      status: 'success';
+      location: LocationWeatherResult;
+      error: undefined;
+    }
+  | {
+      status: 'error';
+      location: undefined;
+      error: string;
+    };
+
+async function loadWeather(request: SearchRequest, signal: AbortSignal): Promise<Outcome> {
   try {
-    const weather = await fetchWeatherByCity(query, signal);
-    return { kind: 'success', weather };
-  } catch (caughtError) {
-    if (isAbortError(caughtError)) {
+    const location = await fetchLocationByCity(request.query, signal);
+
+    return { kind: 'success', location };
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
       return { kind: 'aborted' };
     }
 
-    if (caughtError instanceof CityNotFoundError) {
+    if (error instanceof CityNotFoundError) {
       return { kind: 'not-found' };
     }
 
@@ -50,58 +63,95 @@ async function fetchOutcome(query: string, signal: AbortSignal): Promise<Outcome
   }
 }
 
-function errorMessageFor(outcome: Extract<Outcome, { kind: 'not-found' } | { kind: 'failed' }>) {
-  return outcome.kind === 'not-found'
-    ? 'No such city was found. Please check the spelling.'
-    : 'Unable to load the weather. Please check your connection and try again.';
+function getErrorMessage(kind: 'not-found' | 'failed'): string {
+  if (kind === 'not-found') {
+    return 'No such city was found. Please check the spelling.';
+  }
+
+  return 'Unable to load the weather. Please check your connection and try again.';
 }
 
-export function useWeather(request: SearchRequest | null): UseWeatherResult {
-  const [result, setResult] = useState<RequestResult | null>(null);
+function useWeatherRequest(
+  request: SearchRequest | null,
+  setResult: Dispatch<SetStateAction<RequestResult | null>>,
+): void {
   const requestIdRef = useRef(0);
 
   useEffect(() => {
-    if (request === null) {
+    if (!request) {
       return;
     }
 
-    const currentRequest = request;
-    const query = currentRequest.query;
-
-    requestIdRef.current += 1;
-    const requestId = requestIdRef.current;
     const controller = new AbortController();
+    const requestId = ++requestIdRef.current;
 
-    async function loadWeather(): Promise<void> {
-      const outcome = await fetchOutcome(query, controller.signal);
-
+    void loadWeather(request, controller.signal).then((outcome) => {
       if (requestId !== requestIdRef.current || outcome.kind === 'aborted') {
         return;
       }
 
       if (outcome.kind === 'success') {
-        setResult({ request: currentRequest, status: 'success', weather: outcome.weather });
+        setResult({
+          status: 'success',
+          request,
+          location: outcome.location,
+        });
         return;
       }
 
-      setResult({ request: currentRequest, status: 'error', error: errorMessageFor(outcome) });
-    }
-
-    void loadWeather();
+      setResult({
+        status: 'error',
+        request,
+        error: getErrorMessage(outcome.kind),
+      });
+    });
 
     return () => {
       controller.abort();
       requestIdRef.current += 1;
     };
-  }, [request]);
+  }, [request, setResult]);
+}
 
-  if (request === null) {
-    return { status: 'idle', weather: undefined, error: undefined };
+function getWeatherResult(
+  request: SearchRequest | null,
+  result: RequestResult | null,
+): UseWeatherResult {
+  if (!request) {
+    return {
+      status: 'idle',
+      location: undefined,
+      error: undefined,
+    };
   }
 
-  if (result === null || result.request.attemptId !== request.attemptId) {
-    return { status: 'loading', weather: undefined, error: undefined };
+  if (!result || result.request.attemptId !== request.attemptId) {
+    return {
+      status: 'loading',
+      location: undefined,
+      error: undefined,
+    };
   }
 
-  return { status: result.status, weather: result.weather, error: result.error };
+  if (result.status === 'success') {
+    return {
+      status: 'success',
+      location: result.location,
+      error: undefined,
+    };
+  }
+
+  return {
+    status: 'error',
+    location: undefined,
+    error: result.error,
+  };
+}
+
+export function useWeather(request: SearchRequest | null): UseWeatherResult {
+  const [result, setResult] = useState<RequestResult | null>(null);
+
+  useWeatherRequest(request, setResult);
+
+  return getWeatherResult(request, result);
 }

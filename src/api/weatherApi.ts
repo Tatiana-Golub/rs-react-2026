@@ -4,6 +4,7 @@ const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
 interface GeocodingResult {
+  name: string;
   latitude: number;
   longitude: number;
 }
@@ -11,6 +12,13 @@ interface GeocodingResult {
 interface ForecastCurrent {
   temperature_2m: number;
   weather_code: number;
+}
+
+export interface LocationWeatherResult {
+  name: string;
+  latitude: number;
+  longitude: number;
+  weather: WeatherSnapshot;
 }
 
 export class CityNotFoundError extends Error {
@@ -49,7 +57,7 @@ function readFirstLocation(data: unknown, city: string): GeocodingResult {
     throw new TypeError('Unexpected geocoding response');
   }
 
-  const { latitude, longitude } = first;
+  const { name, latitude, longitude } = first;
 
   if (
     typeof latitude !== 'number' ||
@@ -60,7 +68,11 @@ function readFirstLocation(data: unknown, city: string): GeocodingResult {
     throw new TypeError('Unexpected geocoding response');
   }
 
-  return { latitude, longitude };
+  return {
+    name: typeof name === 'string' ? name : city,
+    latitude,
+    longitude,
+  };
 }
 
 function readCurrentWeather(data: unknown): ForecastCurrent {
@@ -129,16 +141,33 @@ async function fetchCurrentWeather(
   return readCurrentWeather(data);
 }
 
-export async function fetchWeatherByCity(
-  query: string,
-  signal: AbortSignal,
-): Promise<WeatherSnapshot> {
-  const location = await geocodeCity(query, signal);
-  const current = await fetchCurrentWeather(location.latitude, location.longitude, signal);
-
+function createWeatherSnapshot(current: ForecastCurrent): WeatherSnapshot {
   return {
     tempC: current.temperature_2m,
     code: current.weather_code,
     fetchedAt: Date.now(),
+  };
+}
+
+export async function fetchWeatherByCoordinates(
+  latitude: number,
+  longitude: number,
+  signal: AbortSignal,
+): Promise<WeatherSnapshot> {
+  const current = await fetchCurrentWeather(latitude, longitude, signal);
+
+  return createWeatherSnapshot(current);
+}
+
+export async function fetchLocationByCity(
+  query: string,
+  signal: AbortSignal,
+): Promise<LocationWeatherResult> {
+  const location = await geocodeCity(query, signal);
+  const weather = await fetchWeatherByCoordinates(location.latitude, location.longitude, signal);
+
+  return {
+    ...location,
+    weather,
   };
 }

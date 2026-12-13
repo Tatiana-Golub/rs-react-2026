@@ -1,0 +1,31 @@
+.weather-location-card {
+  padding: 16px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.weather-location-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.weather-location-card__button {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #334155;
+  cursor: pointer;
+}
+
+.weather-location-card__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.weather-location-card__error {
+  color: #b91c1c;
+}

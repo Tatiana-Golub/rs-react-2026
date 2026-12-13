@@ -1,0 +1,32 @@
+.current-weather-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.current-weather-result__save-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background-color: #3478c8;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.current-weather-result__save-button:hover {
+  background-color: #245fa3;
+}
+
+.current-weather-result__save-button:focus-visible {
+  outline: 3px solid #9bc5f3;
+  outline-offset: 3px;
+}
+
+.current-weather-result__duplicate-message {
+  margin: 0;
+  color: #526579;
+}

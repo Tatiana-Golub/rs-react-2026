@@ -32,6 +32,27 @@ body {
   box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
 }
 
+.weather-dashboard__search {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.weather-dashboard__search output,
+.weather-dashboard__search [role='alert'] {
+  margin: 0;
+}
+
+.weather-dashboard__search [role='alert'] {
+  color: #c0392b;
+}
+
 .weather-dashboard__subtitle {
   margin-top: 0;
+}
+
+.weather-dashboard__location-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
 }
