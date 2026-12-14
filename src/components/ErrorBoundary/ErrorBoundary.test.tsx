@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -54,14 +55,16 @@ describe('ErrorBoundary', () => {
     expect(screen.queryByText('Dashboard content')).not.toBeInTheDocument();
   });
 
-  it('passes onRetry to ErrorFallback', () => {
+  it('passes onRetry to ErrorFallback', async () => {
+    const user = userEvent.setup();
+
     render(
       <ErrorBoundary onRetry={onRetry}>
         <ErrorThrower shouldThrow />
       </ErrorBoundary>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(onRetry).toHaveBeenCalledOnce();
   });

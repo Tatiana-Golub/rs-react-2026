@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WeatherDashboard } from './WeatherDashboard';
 
@@ -33,12 +34,9 @@ function mockFetchSuccess() {
   return fetchMock;
 }
 
-function searchForLondon() {
-  fireEvent.change(screen.getByRole('textbox'), {
-    target: { value: 'London' },
-  });
-
-  fireEvent.click(screen.getByRole('button', { name: /search/iu }));
+async function searchForLondon(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByRole('textbox'), 'London');
+  await user.click(screen.getByRole('button', { name: /search/iu }));
 }
 
 describe('WeatherDashboard', () => {
@@ -67,21 +65,22 @@ describe('WeatherDashboard', () => {
 
   describe('city search', () => {
     it('searches for a city and displays the weather result', async () => {
+      const user = userEvent.setup();
       mockFetchSuccess();
 
       render(<WeatherDashboard />);
-      searchForLondon();
+      await searchForLondon(user);
 
       expect(await screen.findByText('London')).toBeInTheDocument();
-      expect(screen.getByText('Temperature').nextElementSibling).toHaveTextContent('18');
-      expect(screen.getByText('Temperature').nextElementSibling).toHaveTextContent('°C');
+      expect(screen.getByText('18 °C')).toBeInTheDocument();
     });
 
     it('does not save a location when the search fails', async () => {
+      const user = userEvent.setup();
       vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network error'));
 
       render(<WeatherDashboard />);
-      searchForLondon();
+      await searchForLondon(user);
 
       expect(await screen.findByRole('alert')).toBeInTheDocument();
 
@@ -91,43 +90,53 @@ describe('WeatherDashboard', () => {
 
   describe('saved locations', () => {
     it('saves a successfully searched location', async () => {
+      const user = userEvent.setup();
       mockFetchSuccess();
 
       render(<WeatherDashboard />);
-      searchForLondon();
+      await searchForLondon(user);
 
-      fireEvent.click(await screen.findByRole('button', { name: /save/iu }));
+      await user.click(await screen.findByRole('button', { name: /save/iu }));
 
       const savedLocations = screen.getByRole('region', {
         name: 'Saved locations',
       });
 
-      expect(savedLocations).toHaveTextContent('London');
+      expect(within(savedLocations).getByText('London')).toBeInTheDocument();
     });
 
     it('does not add the same location twice', async () => {
+      const user = userEvent.setup();
       mockFetchSuccess();
 
       render(<WeatherDashboard />);
-      searchForLondon();
+      await searchForLondon(user);
 
-      fireEvent.click(await screen.findByRole('button', { name: /save/iu }));
+      await user.click(await screen.findByRole('button', { name: /save/iu }));
+
+      expect(await screen.findByText('Already saved with these units.')).toBeInTheDocument();
+
+      expect(screen.queryByRole('button', { name: /save/iu })).not.toBeInTheDocument();
+
+      const savedLocations = screen.getByRole('region', {
+        name: 'Saved locations',
+      });
 
       await waitFor(() => {
-        expect(screen.getAllByText('London')).toHaveLength(2);
+        expect(within(savedLocations).getAllByText('London')).toHaveLength(1);
       });
     });
   });
 
   describe('units', () => {
-    it('updates the selected units', () => {
+    it('updates the selected units', async () => {
+      const user = userEvent.setup();
+
       render(<WeatherDashboard />);
 
       const unitSelector = screen.getByRole('combobox');
 
-      fireEvent.change(unitSelector, {
-        target: { value: 'imperial' },
-      });
+      await user.selectOptions(unitSelector, 'imperial');
 
       expect(unitSelector).toHaveValue('imperial');
     });

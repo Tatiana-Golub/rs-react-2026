@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ErrorFallback } from './ErrorFallback';
 
@@ -17,12 +18,13 @@ describe('ErrorFallback', () => {
     ).toBeInTheDocument();
   });
 
-  it('calls onRetry when the retry button is clicked', () => {
+  it('calls onRetry when the retry button is clicked', async () => {
+    const user = userEvent.setup();
     const onRetry = vi.fn();
 
     render(<ErrorFallback onRetry={onRetry} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(onRetry).toHaveBeenCalledOnce();
   });

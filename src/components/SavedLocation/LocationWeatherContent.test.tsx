@@ -1,15 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { SavedLocation } from '../../types/weather';
 import { LocationWeatherContent } from './LocationWeatherContent';
-
-vi.mock('../CurrentWeather/CurrentWeather', () => ({
-  CurrentWeather: ({ city, units }: { city: string; units: string }) => (
-    <div data-testid="current-weather">
-      {city} - {units}
-    </div>
-  ),
-}));
 
 const baseLocation: SavedLocation = {
   id: '1',
@@ -18,6 +11,12 @@ const baseLocation: SavedLocation = {
   longitude: -0.1276,
   units: 'metric',
   status: 'idle',
+};
+
+const weather = {
+  tempC: 18,
+  code: 1,
+  fetchedAt: Date.now(),
 };
 
 describe('LocationWeatherContent', () => {
@@ -45,7 +44,8 @@ describe('LocationWeatherContent', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
-  it('calls onRefresh when Try again button is clicked', () => {
+  it('calls onRefresh when Try again button is clicked', async () => {
+    const user = userEvent.setup();
     const onRefresh = vi.fn();
 
     const location: SavedLocation = {
@@ -56,18 +56,12 @@ describe('LocationWeatherContent', () => {
 
     render(<LocationWeatherContent location={location} onRefresh={onRefresh} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(onRefresh).toHaveBeenCalledOnce();
   });
 
-  it('renders CurrentWeather when status is success and weather exists', () => {
-    const weather = {
-      tempC: 18,
-      code: 1,
-      fetchedAt: Date.now(),
-    };
-
+  it('displays the temperature in Celsius for metric units', () => {
     const location: SavedLocation = {
       ...baseLocation,
       status: 'success',
@@ -76,7 +70,21 @@ describe('LocationWeatherContent', () => {
 
     render(<LocationWeatherContent location={location} onRefresh={vi.fn()} />);
 
-    expect(screen.getByTestId('current-weather')).toHaveTextContent('London - metric');
+    expect(screen.getByRole('heading', { name: 'London' })).toBeInTheDocument();
+    expect(screen.getByText('18 °C')).toBeInTheDocument();
+  });
+
+  it('converts the temperature to Fahrenheit for imperial units', () => {
+    const location: SavedLocation = {
+      ...baseLocation,
+      units: 'imperial',
+      status: 'success',
+      weather,
+    };
+
+    render(<LocationWeatherContent location={location} onRefresh={vi.fn()} />);
+
+    expect(screen.getByText('64 °F')).toBeInTheDocument();
   });
 
   it('renders nothing when location has no weather data', () => {

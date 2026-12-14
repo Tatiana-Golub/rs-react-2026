@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ErrorTest } from './ErrorTest';
 
@@ -9,14 +10,18 @@ describe('ErrorTest', () => {
     expect(screen.getByRole('button', { name: 'Test Error Boundary' })).toBeInTheDocument();
   });
 
-  it('throws an error when the button is clicked', () => {
+  it('throws an error when the button is clicked', async () => {
+    const user = userEvent.setup();
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(() => {
+    try {
       render(<ErrorTest />);
-      fireEvent.click(screen.getByRole('button', { name: 'Test Error Boundary' }));
-    }).toThrow('Test error triggered by the Error Boundary button.');
 
-    consoleError.mockRestore();
+      await expect(
+        user.click(screen.getByRole('button', { name: 'Test Error Boundary' })),
+      ).rejects.toThrow('Test error triggered by the Error Boundary button.');
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 });
