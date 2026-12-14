@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
-import { SavedLocationsList } from './components/SavedLocationsList/SavedLocationsList';
-import { SearchForm } from './components/SearchForm/SearchForm';
-import { WeatherSearchFeedback } from './components/WeatherSearchFeedback/WeatherSearchFeedback';
-import { useSavedLocations } from './hooks/useSavedLocations';
-import { useWeather } from './hooks/useWeather';
-import type { SearchRequest } from './hooks/useWeather';
-import type { SavedLocation, Units } from './types/weather';
-import { isSameLocation } from './utils/location';
-import { ErrorTest } from './components/ErrorTest/ErrorTest';
+import { SavedLocationsList } from '../components/SavedLocationsList/SavedLocationsList';
+import { SearchForm } from '../components/SearchForm/SearchForm';
+import { WeatherSearchFeedback } from '../components/WeatherSearchFeedback/WeatherSearchFeedback';
+import { useSavedLocations } from '../hooks/useSavedLocations';
+import { useWeather } from '../hooks/useWeather';
+import type { SearchRequest } from '../hooks/useWeather';
+import type { SavedLocation, Units } from '../types/weather';
+import { isSameLocation } from '../utils/location';
+import { ErrorTest } from '../components/ErrorTest/ErrorTest';
 
 function isLocationAlreadySaved(
   locations: SavedLocation[],

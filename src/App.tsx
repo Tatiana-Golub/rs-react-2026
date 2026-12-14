@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
-import { WeatherDashboard } from './WeatherDashboard';
+import { WeatherDashboard } from './WeatherDashboard/WeatherDashboard';
 import './App.css';
 
 export function App() {
