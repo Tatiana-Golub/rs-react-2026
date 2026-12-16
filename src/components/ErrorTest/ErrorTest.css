@@ -1,0 +1,23 @@
+.error-test__button {
+  padding: 8px 14px;
+  border: 1px solid #d5a3a3;
+  border-radius: 6px;
+  background-color: #fff5f5;
+  color: #a33a3a;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.error-test__button:hover {
+  background-color: #ffe8e8;
+  border-color: #c77b7b;
+}
+
+.error-test__button:focus-visible {
+  outline: 3px solid #e8b5b5;
+  outline-offset: 3px;
+}

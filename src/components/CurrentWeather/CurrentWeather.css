@@ -1,0 +1,37 @@
+.weather-current {
+  padding: 20px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background-color: #f8fbff;
+}
+
+.weather-current__city {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #1e3a8a;
+}
+
+.weather-current__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0;
+}
+
+.weather-current__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weather-current__label {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.weather-current__value {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #263445;
+}

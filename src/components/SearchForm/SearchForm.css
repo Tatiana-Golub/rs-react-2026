@@ -1,0 +1,79 @@
+.weather-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.weather-search-form__field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.weather-search-form__label,
+.weather-unit-selector__label {
+  font-weight: 600;
+}
+
+.weather-search-form__input,
+.weather-unit-selector__select,
+.weather-search-form__button {
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.weather-search-form__input,
+.weather-unit-selector__select {
+  border: 1px solid #cbd5e1;
+}
+
+.weather-search-form__input {
+  width: 100%;
+}
+
+.weather-unit-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weather-unit-selector__select {
+  background-color: #ffffff;
+}
+
+.weather-search-form__button {
+  padding-inline: 24px;
+  border: none;
+  background-color: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.weather-search-form__button:hover {
+  background-color: #1d4ed8;
+}
+
+.weather-search-form__button:focus-visible,
+.weather-search-form__input:focus-visible,
+.weather-unit-selector__select:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .weather-search-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .weather-search-form__field,
+  .weather-unit-selector,
+  .weather-search-form__button {
+    width: 100%;
+  }
+}

@@ -1,11 +1,29 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
 describe('App', () => {
   it('renders the starting heading', () => {
     render(<App />);
+
     expect(screen.getByRole('heading', { name: /weather dashboard/iu })).toBeInTheDocument();
+  });
+
+  it('recovers from an error when the retry button is clicked', async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /test error boundary/iu }));
+
+    expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('heading', { name: /weather dashboard/iu })).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: /test error boundary/iu })).toBeInTheDocument();
   });
 });
