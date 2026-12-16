@@ -1,7 +1,7 @@
 ---
 name: explain
 description: Explain a React/TypeScript/testing concept with a small example unrelated to the task, plus where to read more.
-argument-hint: [concept]
+argument-hint: "[concept]"
 disable-model-invocation: true
 ---
 

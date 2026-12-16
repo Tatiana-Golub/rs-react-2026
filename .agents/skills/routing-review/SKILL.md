@@ -1,7 +1,7 @@
 ---
 name: routing-review
 description: Review the student's routing (route tree, URL state, params, navigation, 404) — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 

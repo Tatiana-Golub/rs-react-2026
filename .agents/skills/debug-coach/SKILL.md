@@ -1,7 +1,7 @@
 ---
 name: debug-coach
 description: Help debug by forming hypotheses and saying what to inspect — not the fix.
-argument-hint: [symptom]
+argument-hint: "[symptom]"
 disable-model-invocation: true
 ---
 

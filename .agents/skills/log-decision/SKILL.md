@@ -1,7 +1,7 @@
 ---
 name: log-decision
 description: Draft the CHANGELOG.md entry for a step from the student's own words.
-argument-hint: [step]
+argument-hint: "[step]"
 disable-model-invocation: true
 ---
 

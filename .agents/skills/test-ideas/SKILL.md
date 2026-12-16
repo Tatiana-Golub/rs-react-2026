@@ -1,7 +1,7 @@
 ---
 name: test-ideas
 description: Suggest behaviors worth testing as Given/When/Then — no test code.
-argument-hint: [component or hook]
+argument-hint: "[component or hook]"
 disable-model-invocation: true
 ---
 

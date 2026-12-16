@@ -1,7 +1,7 @@
 ---
 name: a11y-review
 description: Review accessibility of the student's UI — findings only.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 

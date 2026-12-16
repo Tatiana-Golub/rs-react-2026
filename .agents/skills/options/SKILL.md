@@ -1,7 +1,7 @@
 ---
 name: options
 description: Lay out the realistic options, the criteria to weigh them and what to read for a decision — the student picks and justifies.
-argument-hint: [decision]
+argument-hint: "[decision]"
 disable-model-invocation: true
 ---
 

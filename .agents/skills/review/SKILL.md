@@ -1,7 +1,7 @@
 ---
 name: review
 description: Review the student's changes and report findings (severity, rule, reading) — no rewrites.
-argument-hint: [path]
+argument-hint: "[path]"
 disable-model-invocation: true
 ---
 
