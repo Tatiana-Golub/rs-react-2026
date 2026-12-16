@@ -28,7 +28,7 @@ describe('CurrentWeatherResult', () => {
 
     expect(screen.getByRole('heading', { name: 'London' })).toBeInTheDocument();
     expect(screen.getByText('18 °C')).toBeInTheDocument();
-    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('Overcast')).toBeInTheDocument();
   });
 
   it('renders the Save location button when the location is not saved', () => {

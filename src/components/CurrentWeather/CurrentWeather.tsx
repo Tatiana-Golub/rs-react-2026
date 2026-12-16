@@ -1,4 +1,5 @@
 import type { Units, WeatherSnapshot } from '../../types/weather';
+import { getWeatherCondition } from '../../utils/getWeatherCondition';
 import './CurrentWeather.css';
 
 interface CurrentWeatherProps {
@@ -12,6 +13,7 @@ export function CurrentWeather({ city, units, weather }: CurrentWeatherProps) {
     units === 'imperial' ? Math.round((weather.tempC * 9) / 5 + 32) : Math.round(weather.tempC);
 
   const temperatureUnit = units === 'imperial' ? '°F' : '°C';
+  const condition = getWeatherCondition(weather.code);
 
   return (
     <article className="weather-current">
@@ -26,8 +28,11 @@ export function CurrentWeather({ city, units, weather }: CurrentWeatherProps) {
         </div>
 
         <div className="weather-current__item">
-          <dt className="weather-current__label">WMO weather code</dt>
-          <dd className="weather-current__value">{weather.code}</dd>
+          <dt className="weather-current__label">Conditions</dt>
+          <dd className="weather-current__value">
+            <span aria-hidden="true">{condition.icon} </span>
+            {condition.description}
+          </dd>
         </div>
       </dl>
     </article>

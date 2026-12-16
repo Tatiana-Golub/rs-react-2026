@@ -39,9 +39,10 @@ describe('CurrentWeather', () => {
     expect(screen.getByText('21 °C')).toBeInTheDocument();
   });
 
-  it('displays the WMO weather code', () => {
+  it('displays a weather description instead of the WMO code', () => {
     render(<CurrentWeather city="London" units="metric" weather={weather} />);
 
-    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('Overcast')).toBeInTheDocument();
+    expect(screen.queryByText('3')).not.toBeInTheDocument();
   });
 });
