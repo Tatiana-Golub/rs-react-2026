@@ -12,11 +12,49 @@ interface CharacterSearchParams {
   search: string;
 }
 
-function createApiError(message: string, status: number) {
-  return Object.assign(new Error(message), {
+export type ApiErrorKind =
+  | 'page-not-found'
+  | 'character-not-found'
+  | 'invalid-response'
+  | 'server-error'
+  | 'network-error'
+  | 'request-error';
+
+export interface ApiError extends Error {
+  kind: ApiErrorKind;
+  status?: number;
+}
+
+export function createApiError(message: string, kind: ApiErrorKind, status?: number): ApiError {
+  const error = Object.assign(new Error(message), {
     name: 'ApiError',
-    status,
+    kind,
   });
+
+  if (status !== undefined) {
+    Object.assign(error, { status });
+  }
+
+  return error;
+}
+
+const API_ERROR_KINDS: ApiErrorKind[] = [
+  'page-not-found',
+  'character-not-found',
+  'invalid-response',
+  'server-error',
+  'network-error',
+  'request-error',
+];
+
+export function isApiError(error: unknown): error is ApiError {
+  return (
+    error instanceof Error &&
+    error.name === 'ApiError' &&
+    'kind' in error &&
+    typeof error.kind === 'string' &&
+    API_ERROR_KINDS.includes(error.kind as ApiErrorKind)
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -73,12 +111,35 @@ function isCharacterListResponse(value: unknown): value is CharacterListResponse
   );
 }
 
+function isAbortError(error: unknown): boolean {
+  return isRecord(error) && 'name' in error && error.name === 'AbortError';
+}
+
+async function request(url: string | URL, signal: AbortSignal): Promise<Response> {
+  try {
+    return await fetch(url, { signal });
+  } catch (error: unknown) {
+    if (isAbortError(error)) {
+      throw error;
+    }
+
+    throw createApiError(
+      'Unable to connect to the server. Please check your internet connection.',
+      'network-error',
+    );
+  }
+}
+
 async function readJson(response: Response): Promise<unknown> {
   try {
     const data: unknown = await response.json();
     return data;
   } catch {
-    throw createApiError('The server returned an invalid response.', response.status);
+    throw createApiError(
+      'The server returned an invalid response.',
+      'invalid-response',
+      response.status,
+    );
   }
 }
 
@@ -106,6 +167,14 @@ function createEmptyCharacterList(): CharacterListResponse {
   };
 }
 
+function getHttpErrorKind(status: number): ApiErrorKind {
+  if (status >= 500) {
+    return 'server-error';
+  }
+
+  return 'request-error';
+}
+
 export async function fetchCharacters(
   params: CharacterSearchParams,
   signal: AbortSignal,
@@ -120,7 +189,7 @@ export async function fetchCharacters(
     url.searchParams.set('name', search);
   }
 
-  const response = await fetch(url, { signal });
+  const response = await request(url, signal);
   const data = await readJson(response);
 
   if (!response.ok) {
@@ -128,29 +197,41 @@ export async function fetchCharacters(
       return createEmptyCharacterList();
     }
 
-    throw createApiError(getErrorMessage(data), response.status);
+    const kind: ApiErrorKind =
+      response.status === 404 ? 'page-not-found' : getHttpErrorKind(response.status);
+
+    throw createApiError(getErrorMessage(data), kind, response.status);
   }
 
   if (!isCharacterListResponse(data)) {
-    throw createApiError('The server returned data in an unexpected format.', response.status);
+    throw createApiError(
+      'The server returned data in an unexpected format.',
+      'invalid-response',
+      response.status,
+    );
   }
 
   return data;
 }
 
 export async function fetchCharacter(id: string, signal: AbortSignal): Promise<Character> {
-  const response = await fetch(`${API_URL}/${encodeURIComponent(id)}`, {
-    signal,
-  });
+  const response = await request(`${API_URL}/${encodeURIComponent(id)}`, signal);
 
   const data = await readJson(response);
 
   if (!response.ok) {
-    throw createApiError(getErrorMessage(data), response.status);
+    const kind: ApiErrorKind =
+      response.status === 404 ? 'character-not-found' : getHttpErrorKind(response.status);
+
+    throw createApiError(getErrorMessage(data), kind, response.status);
   }
 
   if (!isCharacter(data)) {
-    throw createApiError('The server returned data in an unexpected format.', response.status);
+    throw createApiError(
+      'The server returned data in an unexpected format.',
+      'invalid-response',
+      response.status,
+    );
   }
 
   return data;

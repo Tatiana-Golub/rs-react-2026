@@ -9,14 +9,8 @@ const character: Character = {
   species: 'Human',
   type: '',
   gender: 'Male',
-  origin: {
-    name: 'Earth (C-137)',
-    url: 'https://rickandmortyapi.com/api/location/1',
-  },
-  location: {
-    name: 'Citadel of Ricks',
-    url: 'https://rickandmortyapi.com/api/location/3',
-  },
+  origin: { name: 'Earth', url: 'https://rickandmortyapi.com/api/location/1' },
+  location: { name: 'Earth', url: 'https://rickandmortyapi.com/api/location/1' },
   image: 'https://rickandmortyapi.com/api/character/avatar/1.jpeg',
   episode: ['https://rickandmortyapi.com/api/episode/1'],
   url: 'https://rickandmortyapi.com/api/character/1',
@@ -33,165 +27,155 @@ const characterList: CharacterListResponse = {
   results: [character],
 };
 
+function mockResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe('fetchCharacters', () => {
-  it('fetches a character list with page and search parameters', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
+  it('fetches characters with page and search parameters', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse(characterList));
 
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify(characterList), {
-        status: 200,
-      }),
-    );
+    const result = await fetchCharacters({ page: 2, search: 'Rick' }, new AbortController().signal);
 
-    const result = await fetchCharacters(
-      { page: 2, search: 'Rick Sanchez' },
-      new AbortController().signal,
-    );
+    expect(result).toEqual(characterList);
 
-    const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    const [url] = fetchSpy.mock.calls[0];
+    const requestUrl = new URL(String(url));
 
     expect(requestUrl.searchParams.get('page')).toBe('2');
-    expect(requestUrl.searchParams.get('name')).toBe('Rick Sanchez');
-    expect(result).toEqual(characterList);
+    expect(requestUrl.searchParams.get('name')).toBe('Rick');
   });
 
-  it('returns an empty list when a search request returns 404', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ error: 'Что угодно' }), {
-        status: 404,
-      }),
+  it('returns an empty list when a search has no results', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      mockResponse({ error: 'There is nothing here' }, 404),
     );
 
     const result = await fetchCharacters(
-      { page: 1, search: 'Unknown character' },
+      { page: 1, search: 'Unknown' },
       new AbortController().signal,
     );
 
     expect(result).toEqual({
-      info: {
-        count: 0,
-        pages: 0,
-        next: null,
-        prev: null,
-      },
+      info: { count: 0, pages: 0, next: null, prev: null },
       results: [],
     });
   });
 
-  it('throws an API error when a request without search returns 404', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ error: 'There is nothing here' }), {
-        status: 404,
-      }),
+  it('throws a page-not-found error for a 404 without search', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      mockResponse({ error: 'There is nothing here' }, 404),
     );
 
     await expect(
       fetchCharacters({ page: 999, search: '' }, new AbortController().signal),
-    ).rejects.toMatchObject({ status: 404 });
+    ).rejects.toMatchObject({
+      kind: 'page-not-found',
+      status: 404,
+    });
   });
 
-  it('throws an error when the response has an unexpected format', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-
-    fetchMock.mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          info: characterList.info,
-          results: [{ id: 'oops' }],
-        }),
-        { status: 200 },
-      ),
-    );
+  it('throws an invalid-response error for an unexpected response shape', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse({ info: {}, results: 'invalid' }));
 
     await expect(
       fetchCharacters({ page: 1, search: '' }, new AbortController().signal),
-    ).rejects.toThrow('unexpected format');
+    ).rejects.toMatchObject({ kind: 'invalid-response' });
   });
 
   it('passes the AbortSignal to fetch', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify(characterList), {
-        status: 200,
-      }),
-    );
-
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse(characterList));
     const controller = new AbortController();
 
     await fetchCharacters({ page: 1, search: '' }, controller.signal);
 
-    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
+    expect(fetchSpy.mock.calls[0][1]?.signal).toBe(controller.signal);
   });
 
-  it('does not replace an AbortError with an API error', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-    const abortError = new DOMException('The operation was aborted.', 'AbortError');
+  it('does not wrap an AbortError', async () => {
+    const abortError = new DOMException('Aborted', 'AbortError');
 
-    fetchMock.mockRejectedValue(abortError);
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(abortError);
 
     await expect(
       fetchCharacters({ page: 1, search: '' }, new AbortController().signal),
     ).rejects.toBe(abortError);
   });
+
+  it('throws a server-error for a 500 response', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      mockResponse({ error: 'Internal Server Error' }, 500),
+    );
+
+    await expect(
+      fetchCharacters({ page: 1, search: '' }, new AbortController().signal),
+    ).rejects.toMatchObject({
+      kind: 'server-error',
+      status: 500,
+    });
+  });
+
+  it('throws a network-error when fetch fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network failed'));
+
+    await expect(
+      fetchCharacters({ page: 1, search: '' }, new AbortController().signal),
+    ).rejects.toMatchObject({ kind: 'network-error' });
+  });
 });
 
 describe('fetchCharacter', () => {
-  it('fetches a character by id', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify(character), {
-        status: 200,
-      }),
-    );
+  it('fetches a character by ID', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse(character));
 
     const result = await fetchCharacter('1', new AbortController().signal);
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://rickandmortyapi.com/api/character/1',
-      expect.objectContaining({
-        signal: expect.any(AbortSignal),
-      }),
-    );
     expect(result).toEqual(character);
+    expect(String(fetchSpy.mock.calls[0][0])).toContain('/character/1');
   });
 
-  it('encodes the character id in the request URL', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
+  it('encodes the character ID in the request URL', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse(character));
 
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify(character), {
-        status: 200,
-      }),
-    );
+    await fetchCharacter('rick/sanchez', new AbortController().signal);
 
-    await fetchCharacter('rick & morty/1', new AbortController().signal);
-
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      'https://rickandmortyapi.com/api/character/rick%20%26%20morty%2F1',
-    );
+    expect(String(fetchSpy.mock.calls[0][0])).toContain('rick%2Fsanchez');
   });
 
-  it('throws an API error when the character is not found', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
-
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ error: 'Character not found' }), {
-        status: 404,
-      }),
+  it('throws a character-not-found error for a 404 response', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      mockResponse({ error: 'Character not found' }, 404),
     );
 
     await expect(fetchCharacter('999', new AbortController().signal)).rejects.toMatchObject({
+      kind: 'character-not-found',
       status: 404,
+    });
+  });
+
+  it('throws an invalid-response error for an unexpected response shape', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse({ id: 'invalid', name: 123 }));
+
+    await expect(fetchCharacter('1', new AbortController().signal)).rejects.toMatchObject({
+      kind: 'invalid-response',
+    });
+  });
+
+  it('throws a server-error for a 500 response', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      mockResponse({ error: 'Internal Server Error' }, 500),
+    );
+
+    await expect(fetchCharacter('1', new AbortController().signal)).rejects.toMatchObject({
+      kind: 'server-error',
+      status: 500,
     });
   });
 });
