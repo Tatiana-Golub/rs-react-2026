@@ -1,20 +1,36 @@
 import { NavLink, Outlet } from 'react-router';
+import './AppLayout.css';
 
 export function AppLayout() {
   return (
-    <>
-      <header>
+    <div className="app-layout">
+      <header className="app-header">
         <nav>
-          <NavLink to="/characters">Characters</NavLink>
-          <NavLink to="/about">About</NavLink>
+          <NavLink className="app-logo" to="/characters">
+            Rick &amp; Morty
+          </NavLink>
+          <NavLink
+            className={({ isActive }) => `app-nav-link${isActive ? ' active' : ''}`}
+            to="/characters"
+          >
+            Characters
+          </NavLink>
+          <NavLink
+            className={({ isActive }) => `app-nav-link${isActive ? ' active' : ''}`}
+            to="/about"
+          >
+            About
+          </NavLink>
         </nav>
       </header>
-      <main>
+
+      <main className="app-main">
         <Outlet />
       </main>
-      <footer>
+
+      <footer className="app-footer">
         <p>Rick and Morty Character Catalog</p>
       </footer>
-    </>
+    </div>
   );
 }

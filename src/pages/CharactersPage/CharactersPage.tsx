@@ -3,6 +3,7 @@ import { useCharacters } from '../../hooks/useCharacters';
 import { CharacterSearchForm } from './CharacterSearchForm';
 import { CharactersContent } from './CharactersContent';
 import { useCharactersQuery } from './useCharactersQuery';
+import './CharactersPage.css';
 
 export function CharactersPage() {
   const location = useLocation();

@@ -2,7 +2,7 @@ import './AboutPage.css';
 
 export function AboutPage() {
   return (
-    <section>
+    <section className="about-page">
       <h1>About</h1>
 
       <p className="about-description">

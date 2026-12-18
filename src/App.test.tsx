@@ -93,11 +93,9 @@ describe('App', () => {
   it('renders the Not Found page for an unknown URL', () => {
     renderApp({ initialEntry: '/unknown' });
 
-    expect(
-      screen.getByRole('heading', {
-        name: /404.*page not found/iu,
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: '404' })).toBeInTheDocument();
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Page Not Found' })).toBeInTheDocument();
 
     expect(screen.getByRole('link', { name: 'Back to Characters' })).toHaveAttribute(
       'href',
