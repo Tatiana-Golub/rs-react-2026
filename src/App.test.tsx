@@ -1,8 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useCharacter } from './hooks/useCharacter';
+import { useCharacters } from './hooks/useCharacters';
 import { App } from './App';
+
+vi.mock('./hooks/useCharacters', () => ({
+  useCharacters: vi.fn(),
+}));
+
+vi.mock('./hooks/useCharacter', () => ({
+  useCharacter: vi.fn(),
+}));
 
 function LocationProbe() {
   const location = useLocation();
@@ -29,10 +39,19 @@ function renderApp({ initialEntry = '/' }: RenderAppOptions = {}) {
 }
 
 describe('App', () => {
+  beforeEach(() => {
+    vi.mocked(useCharacters).mockReturnValue({ status: 'loading' });
+    vi.mocked(useCharacter).mockReturnValue({ status: 'loading' });
+  });
+
   it('redirects the root URL to the characters page with the default page parameter', async () => {
     renderApp();
 
-    expect(await screen.findByRole('heading', { name: 'Characters' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Rick and Morty Characters',
+      }),
+    ).toBeInTheDocument();
 
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/characters?page=1');
   });
@@ -40,16 +59,25 @@ describe('App', () => {
   it('renders the characters page for the requested URL', () => {
     renderApp({ initialEntry: '/characters?page=2' });
 
-    expect(screen.getByRole('heading', { name: 'Characters' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Rick and Morty Characters',
+      }),
+    ).toBeInTheDocument();
+
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/characters?page=2');
   });
 
   it('renders character details inside the characters page', () => {
     renderApp({ initialEntry: '/characters/183?page=2&search=rick' });
 
-    expect(screen.getByRole('heading', { name: 'Characters' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Character Details' })).toBeInTheDocument();
-    expect(screen.getByText('Character ID: 183')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Rick and Morty Characters',
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText('Loading character...')).toBeInTheDocument();
 
     expect(screen.getByLabelText('Current URL')).toHaveTextContent(
       '/characters/183?page=2&search=rick',
@@ -65,7 +93,11 @@ describe('App', () => {
   it('renders the Not Found page for an unknown URL', () => {
     renderApp({ initialEntry: '/unknown' });
 
-    expect(screen.getByRole('heading', { name: /404.*page not found/iu })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /404.*page not found/iu,
+      }),
+    ).toBeInTheDocument();
 
     expect(screen.getByRole('link', { name: 'Back to Characters' })).toHaveAttribute(
       'href',
@@ -81,6 +113,7 @@ describe('App', () => {
     await user.click(screen.getByRole('link', { name: 'About' }));
 
     expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
+
     expect(screen.getByLabelText('Current URL')).toHaveTextContent('/about');
   });
 
@@ -91,7 +124,14 @@ describe('App', () => {
 
     await user.click(screen.getByRole('link', { name: 'Characters' }));
 
-    expect(screen.getByRole('heading', { name: 'Characters' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Current URL')).toHaveTextContent('/characters');
+    expect(
+      screen.getByRole('heading', {
+        name: 'Rick and Morty Characters',
+      }),
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Current URL')).toHaveTextContent('/characters?page=1');
+    });
   });
 });

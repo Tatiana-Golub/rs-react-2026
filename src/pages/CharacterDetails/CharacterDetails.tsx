@@ -1,16 +1,27 @@
-import { useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
+import { useCharacter } from '../../hooks/useCharacter';
+import { CharacterDetailsState } from './CharacterDetailsState';
 
 export function CharacterDetails() {
   const { id } = useParams();
+  const location = useLocation();
+  const request = useCharacter(id);
 
   if (!id) {
     return null;
   }
 
   return (
-    <section>
-      <h2>Character Details</h2>
-      <p>Character ID: {id}</p>
-    </section>
+    <aside className="character-details">
+      <Link
+        className="close-details"
+        replace
+        to={`/characters${location.search}`}
+        aria-label="Close character details"
+      >
+        Close
+      </Link>
+      <CharacterDetailsState request={request} />
+    </aside>
   );
 }
