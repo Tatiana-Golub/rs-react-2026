@@ -1,4 +1,4 @@
-import { Outlet, useLocation, useNavigate } from 'react-router';
+import { Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 import { useCharacters } from '../../hooks/useCharacters';
 import { CharacterSearchForm } from './CharacterSearchForm';
 import { CharactersContent } from './CharactersContent';
@@ -8,6 +8,7 @@ import './CharactersPage.css';
 export function CharactersPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const hasSelectedCharacter = Boolean(useMatch('/characters/:id'));
   const { page, search, searchParams } = useCharactersQuery();
   const request = useCharacters({ page, search });
 
@@ -35,13 +36,19 @@ export function CharactersPage() {
     <section className="characters-page">
       <h1>Rick and Morty Characters</h1>
       <CharacterSearchForm key={search} search={search} onSearch={handleSearch} />
-      <CharactersContent
-        request={request}
-        page={page}
-        searchString={location.search}
-        onPageChange={handlePageChange}
-      />
-      <Outlet />
+
+      <div className={`characters-layout${hasSelectedCharacter ? ' has-details' : ''}`}>
+        <div className="characters-list-panel">
+          <CharactersContent
+            request={request}
+            page={page}
+            searchString={location.search}
+            onPageChange={handlePageChange}
+          />
+        </div>
+
+        <Outlet />
+      </div>
     </section>
   );
 }

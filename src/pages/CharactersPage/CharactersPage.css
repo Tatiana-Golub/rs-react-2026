@@ -123,6 +123,28 @@
   opacity: 0.4;
 }
 
+.characters-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.characters-layout.has-details {
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1.5fr);
+}
+
+.characters-list-panel {
+  min-width: 0;
+}
+
+.characters-layout .character-details {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+
 @media (max-width: 480px) {
   .characters-page h1 {
     font-size: 26px;
@@ -147,5 +169,11 @@
 
   .pagination button {
     padding: 10px 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .characters-layout.has-details {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
