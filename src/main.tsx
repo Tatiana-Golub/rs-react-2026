@@ -14,15 +14,20 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
+import { BrowserRouter } from 'react-router';
+import { App } from './App';
+import './index.css';
 
 const rootElement = document.querySelector('#root');
+
 if (!rootElement) {
-  throw new Error('Root element #root was not found in index.html');
+  throw new Error('Root element not found');
 }
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 );
