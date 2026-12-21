@@ -11,7 +11,7 @@ export function AppLayout() {
           </NavLink>
           <NavLink
             className={({ isActive }) => `app-nav-link${isActive ? ' active' : ''}`}
-            to="/characters"
+            to="/characters?page=1"
           >
             Characters
           </NavLink>

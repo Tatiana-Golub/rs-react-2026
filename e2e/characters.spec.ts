@@ -5,6 +5,7 @@ import {
   rick,
   rickSearchResults,
   secondPage,
+  rickSearchResultsPageTwo,
 } from './fixtures/characters';
 import { CharactersPageObject } from './pages/CharactersPageObject';
 
@@ -22,7 +23,9 @@ async function mockCharacterApi(page: Page) {
       const pageNumber = Number(url.searchParams.get('page') ?? '1');
 
       if (search === 'rick') {
-        await route.fulfill({ json: rickSearchResults });
+        await route.fulfill({
+          json: pageNumber === 2 ? rickSearchResultsPageTwo : rickSearchResults,
+        });
         return;
       }
 
@@ -139,7 +142,7 @@ test('hides pagination when the result contains only one page', async ({ page })
       return;
     }
 
-    await route.continue();
+    await route.fallback();
   });
 
   const charactersPage = new CharactersPageObject(page);

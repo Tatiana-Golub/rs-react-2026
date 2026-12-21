@@ -79,7 +79,9 @@ export const firstPage = createCharacterList([rick, morty]);
 
 export const secondPage = createCharacterList([summer]);
 
-export const rickSearchResults = createCharacterList([rick]);
+export const rickSearchResults = createCharacterList([rick], 1);
+
+export const rickSearchResultsPageTwo = createCharacterList([rick], 3);
 
 export const emptySearchResponse = {
   error: 'There is nothing here',
