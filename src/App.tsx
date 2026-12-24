@@ -1,9 +1,9 @@
 import { Route, Routes } from 'react-router';
 import { Layout } from './components/layout/Layout';
-import { HomePage } from './pages/HomePage';
-import { CatalogPage } from './pages/CatalogPage';
-import { CartPage } from './pages/CartPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+import { HomePage } from './pages/HomePage/HomePage';
+import { CatalogPage } from './pages/CatalogPage/CatalogPage';
+import { CartPage } from './pages/CartPage/CartPage';
+import { NotFoundPage } from './pages/NotFoundPage/NotFoundPage';
 
 export function App() {
   return (
