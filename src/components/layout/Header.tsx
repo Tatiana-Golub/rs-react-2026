@@ -1,6 +1,10 @@
 import { Link } from 'react-router';
+import { useTheme } from '../../context/ThemeContext';
+import { ThemeIcon } from './ThemeIcon';
 
 export function Header() {
+  const { theme, toggleTheme } = useTheme();
+
   return (
     <header className="header">
       <Link to="/" className="header__logo">
@@ -30,20 +34,13 @@ export function Header() {
           </svg>
         </Link>
 
-        <button className="header__theme-button" type="button" aria-label="Toggle theme">
-          <svg
-            width="30"
-            height="30"
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
-          </svg>
+        <button
+          className="header__theme-button"
+          type="button"
+          aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+          onClick={toggleTheme}
+        >
+          <ThemeIcon theme={theme} />
         </button>
       </nav>
     </header>
