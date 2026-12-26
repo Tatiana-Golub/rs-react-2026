@@ -1,6 +1,17 @@
+import { useState } from 'react';
+import { useAppSelector } from '../../store/hooks';
+import {
+  selectProducts,
+  selectProductsStatus,
+  selectProductsError,
+} from '../../store/products/productsSelectors';
+import type { ProductCategory } from '../../types/Product';
+import { CatalogProducts } from './CatalogProducts';
 import './CatalogPage.css';
 
-const categories = [
+type CategoryFilter = ProductCategory | 'all';
+
+const categories: { id: CategoryFilter; label: string }[] = [
   { id: 'all', label: 'ALL' },
   { id: 'rice-bowls', label: 'RICE & BOWLS' },
   { id: 'street-food', label: 'STREET FOOD' },
@@ -9,6 +20,17 @@ const categories = [
 ];
 
 export function CatalogPage() {
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
+
+  const products = useAppSelector(selectProducts);
+  const status = useAppSelector(selectProductsStatus);
+  const error = useAppSelector(selectProductsError);
+
+  const filteredProducts =
+    selectedCategory === 'all'
+      ? products
+      : products.filter((product) => product.category === selectedCategory);
+
   return (
     <section className="catalog">
       <div className="catalog__intro">
@@ -23,13 +45,21 @@ export function CatalogPage() {
 
       <nav className="catalog__categories" aria-label="Product categories">
         {categories.map((category) => (
-          <button className="catalog__category" type="button" key={category.id}>
+          <button
+            className="catalog__category"
+            type="button"
+            key={category.id}
+            aria-pressed={selectedCategory === category.id}
+            onClick={() => setSelectedCategory(category.id)}
+          >
             {category.label}
           </button>
         ))}
       </nav>
 
-      <div className="catalog__products"></div>
+      <div className="catalog__products">
+        <CatalogProducts status={status} error={error} products={filteredProducts} />
+      </div>
     </section>
   );
 }

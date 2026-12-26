@@ -1,4 +1,6 @@
 import type { Product } from '../../types/Product';
+import { useAppDispatch } from '../../store/hooks';
+import { addItem } from '../../store/cart/cartSlice';
 import './ProductCard.css';
 
 interface ProductCardProps {
@@ -6,6 +8,8 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const dispatch = useAppDispatch();
+
   return (
     <article className="product-card">
       <div className="product-card__image-wrapper">
@@ -32,6 +36,7 @@ export function ProductCard({ product }: ProductCardProps) {
             className="product-card__button"
             type="button"
             aria-label={`Add ${product.title} to cart`}
+            onClick={() => dispatch(addItem(product.id))}
           >
             +
           </button>

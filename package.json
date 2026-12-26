@@ -22,8 +22,12 @@
     "preinstall": "npx only-allow pnpm"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "react-redux": "^9.3.2",
+    "react-router": "^8.5.5",
+    "redux": "^5.0.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
