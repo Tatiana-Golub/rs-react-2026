@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "title": "Classic Bibimbap",
+    "description": "Rice, marinated beef, vegetables, fried egg and gochujang.",
+    "price": 13.9,
+    "category": "rice-bowls",
+    "image": "/images/products/classic-bibimbap.jpg",
+    "isBestseller": true,
+    "isSpicy": false
+  },
+  {
+    "id": 2,
+    "title": "Kimchi Fried Rice",
+    "description": "Fried rice, kimchi, spring onions, sesame and egg.",
+    "price": 11.5,
+    "category": "rice-bowls",
+    "image": "/images/products/kimchi-fried-rice.jpg",
+    "isBestseller": false,
+    "isSpicy": true
+  },
+  {
+    "id": 3,
+    "title": "Bulgogi Bowl",
+    "description": "Marinated beef, steamed rice, vegetables and sesame.",
+    "price": 14.5,
+    "category": "rice-bowls",
+    "image": "/images/products/bulgogi-bowl.jpg",
+    "isBestseller": false,
+    "isSpicy": false
+  },
+  {
+    "id": 4,
+    "title": "Spicy Tteokbokki",
+    "description": "Rice cakes, spicy gochujang sauce and spring onions.",
+    "price": 10.9,
+    "category": "street-food",
+    "image": "/images/products/spicy-tteokbokki.jpg",
+    "isBestseller": true,
+    "isSpicy": true
+  },
+  {
+    "id": 5,
+    "title": "Korean Corn Dog",
+    "description": "Crispy golden batter with mozzarella cheese.",
+    "price": 7.5,
+    "category": "street-food",
+    "image": "/images/products/korean-corn-dog.jpg",
+    "isBestseller": false,
+    "isSpicy": false
+  },
+  {
+    "id": 6,
+    "title": "Classic Gimbap",
+    "description": "Seaweed rice rolls, vegetables, egg and pickled radish.",
+    "price": 9.5,
+    "category": "street-food",
+    "image": "/images/products/classic-gimbap.jpg",
+    "isBestseller": false,
+    "isSpicy": false
+  },
+  {
+    "id": 7,
+    "title": "Korean Ramyeon",
+    "description": "Noodles, spicy broth, egg and vegetables.",
+    "price": 11.9,
+    "category": "noodles",
+    "image": "/images/products/korean-ramyeon.jpg",
+    "isBestseller": true,
+    "isSpicy": true
+  },
+  {
+    "id": 8,
+    "title": "Japchae",
+    "description": "Glass noodles, vegetables, mushrooms and sesame-soy sauce.",
+    "price": 12.5,
+    "category": "noodles",
+    "image": "/images/products/japchae.jpg",
+    "isBestseller": false,
+    "isSpicy": false
+  },
+  {
+    "id": 9,
+    "title": "Jajangmyeon",
+    "description": "Wheat noodles, black bean sauce, pork and vegetables.",
+    "price": 13.5,
+    "category": "noodles",
+    "image": "/images/products/jajangmyeon.jpg",
+    "isBestseller": false,
+    "isSpicy": false
+  },
+  {
+    "id": 10,
+    "title": "Crispy Mandu",
+    "description": "Pan-fried dumplings with vegetable filling.",
+    "price": 7.9,
+    "category": "sides-drinks",
+    "image": "/images/products/crispy-mandu.jpg",
+    "isBestseller": false,
+    "isSpicy": false
+  },
+  {
+    "id": 11,
+    "title": "Homemade Kimchi",
+    "description": "Fermented napa cabbage, Korean chilli, garlic and ginger.",
+    "price": 5.5,
+    "category": "sides-drinks",
+    "image": "/images/products/homemade-kimchi.jpg",
+    "isBestseller": false,
+    "isSpicy": true
+  },
+  {
+    "id": 12,
+    "title": "Korean Banana Milk",
+    "description": "Sweet and creamy banana-flavoured milk.",
+    "price": 3.9,
+    "category": "sides-drinks",
+    "image": "/images/products/korean-banana-milk.jpg",
+    "isBestseller": false,
+    "isSpicy": false
+  }
+]

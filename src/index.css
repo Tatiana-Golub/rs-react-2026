@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: light;
+
+  --color-background: #f6f2ea;
+  --color-surface: #fffefb;
+  --color-text: #292824;
+  --color-accent: #b83a32;
+  --color-muted: #92977b;
+
+  --font-primary: 'Manrope', sans-serif;
+  --font-heading: 'Playfair Display', serif;
+
+  --page-padding: 10px;
+  --header-height: 40px;
+  --border-radius: 12px;
+}
+
+:root[theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: #242522;
+  --color-surface: #30312c;
+  --color-text: #f6f2ea;
+  --color-accent: #df685d;
+  --color-muted: #a5aa8e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
