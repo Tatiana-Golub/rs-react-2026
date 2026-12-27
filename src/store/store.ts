@@ -4,12 +4,17 @@ import productsReducer from './products/productsSlice';
 import cartReducer from './cart/cartSlice';
 import { saveCart } from './cart/cartStorage';
 
-const rootReducer = combineReducers({
+export const rootReducer = combineReducers({
   products: productsReducer,
   cart: cartReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
+
+interface MakeStoreOptions {
+  preloadedState?: RootState;
+  persist?: boolean;
+}
 
 const cartPersistenceMiddleware: Middleware<unknown, RootState> = (store) => (next) => (action) => {
   const previousCartItems = store.getState().cart.items;
@@ -25,9 +30,19 @@ const cartPersistenceMiddleware: Middleware<unknown, RootState> = (store) => (ne
   return result;
 };
 
-export const store = configureStore({
-  reducer: rootReducer,
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(cartPersistenceMiddleware),
-});
+export function makeStore({ preloadedState, persist = true }: MakeStoreOptions = {}) {
+  return configureStore({
+    reducer: rootReducer,
+    preloadedState,
+    middleware: (getDefaultMiddleware) => {
+      const middleware = getDefaultMiddleware();
 
-export type AppDispatch = typeof store.dispatch;
+      return persist ? middleware.concat(cartPersistenceMiddleware) : middleware;
+    },
+  });
+}
+
+export const store = makeStore();
+
+export type AppStore = ReturnType<typeof makeStore>;
+export type AppDispatch = AppStore['dispatch'];
