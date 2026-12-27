@@ -6,8 +6,10 @@ interface CartSummaryProps {
 
 export function CartSummary({ subtotal }: CartSummaryProps) {
   return (
-    <aside className="cart-summary">
-      <h2 className="cart-summary__title">ORDER SUMMARY</h2>
+    <aside className="cart-summary" aria-labelledby="order-summary-title">
+      <h2 id="order-summary-title" className="cart-summary__title">
+        ORDER SUMMARY
+      </h2>
 
       <div className="cart-summary__row">
         <span>Subtotal</span>
